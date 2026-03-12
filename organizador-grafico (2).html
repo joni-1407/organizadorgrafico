@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizador Gráfico · Ciencia de Datos</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#fef9f0;
+  --apt1:#ff6b6b; --apt1l:#fff0f0; --apt1m:#ffd0d0;
+  --apt2:#4ecdc4; --apt2l:#eefaf9; --apt2m:#b8eeeb;
+  --apt3:#a78bfa; --apt3l:#f3f0ff; --apt3m:#ddd6fe;
+  --apt4:#fbbf24; --apt4l:#fffbeb; --apt4m:#fde68a;
+  --juan:#7c3aed; --ian:#0ea5e9; --jon:#f97316;
+  --ink:#1e1b2e; --muted:#9a8fa0;
+}
+body{
+  background:var(--bg);
+  font-family:'Nunito',sans-serif;
+  color:var(--ink);
+  padding:0;
+  overflow-x:hidden;
+}
+.bg-doodles{
+  position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:0.35;
+}
+.page{position:relative;z-index:1;padding:40px 24px 80px;}
+.header{text-align:center;margin-bottom:48px;position:relative;}
+.header-tag{
+  display:inline-block;background:var(--ink);color:#fef9f0;
+  font-family:'JetBrains Mono',monospace;font-size:0.6rem;
+  letter-spacing:0.35em;padding:6px 20px;border-radius:999px;
+  margin-bottom:18px;animation:fadeDown 0.6s ease both;
+}
+.header-title{
+  font-size:clamp(2.2rem,7vw,4.5rem);font-weight:900;
+  line-height:0.95;letter-spacing:-0.03em;margin-bottom:16px;
+  animation:fadeDown 0.7s 0.1s ease both;
+}
+.title-acc{color:var(--apt1);position:relative;display:inline-block;}
+.title-acc::after{
+  content:'';position:absolute;bottom:-4px;left:0;right:0;
+  height:6px;background:var(--apt4);border-radius:999px;transform:rotate(-1deg);
+}
+.header-sub{
+  font-size:1rem;color:var(--muted);max-width:480px;
+  margin:20px auto 28px;line-height:1.6;
+  animation:fadeDown 0.7s 0.2s ease both;
+}
+.team-row{
+  display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+  animation:fadeDown 0.7s 0.3s ease both;
+}
+.mbadge{
+  display:flex;align-items:center;gap:8px;padding:8px 20px;
+  border-radius:999px;font-size:0.88rem;font-weight:800;
+  border:2.5px solid;transition:transform 0.2s;
+}
+.mbadge:hover{transform:translateY(-2px) rotate(-1deg);}
+.mbadge.juan{border-color:var(--juan);background:rgba(124,58,237,0.08);color:var(--juan);}
+.mbadge.ian {border-color:var(--ian); background:rgba(14,165,233,0.08); color:var(--ian);}
+.mbadge.jon {border-color:var(--jon); background:rgba(249,115,22,0.08);  color:var(--jon);}
+.mdot{width:10px;height:10px;border-radius:50%;}
+.juan .mdot{background:var(--juan);}
+.ian  .mdot{background:var(--ian);}
+.jon  .mdot{background:var(--jon);}
+.section-label{
+  display:flex;align-items:center;gap:14px;
+  max-width:1000px;margin:0 auto 28px;
+}
+.sl-line{flex:1;height:2px;background:linear-gradient(90deg,var(--ink),transparent);border-radius:999px;}
+.sl-line.r{background:linear-gradient(90deg,transparent,var(--ink));}
+.sl-text{
+  font-family:'JetBrains Mono',monospace;font-size:0.65rem;
+  letter-spacing:0.3em;color:var(--muted);white-space:nowrap;text-transform:uppercase;
+}
+.grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:28px;max-width:1000px;margin:0 auto 60px;
+}
+.card{
+  border-radius:28px;overflow:visible;position:relative;
+  animation:cardPop 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
+  filter:drop-shadow(0 8px 24px rgba(0,0,0,0.08));
+  transition:filter 0.3s;
+}
+.card:nth-child(1){animation-delay:0.15s;}
+.card:nth-child(2){animation-delay:0.25s;}
+.card:nth-child(3){animation-delay:0.35s;}
+.card:nth-child(4){animation-delay:0.45s;}
+.card:hover{filter:drop-shadow(0 16px 40px rgba(0,0,0,0.13));}
+.card:hover .card-inner{transform:translateY(-3px);}
+.card-inner{
+  background:#fff;border-radius:28px;overflow:hidden;
+  transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  border:2px solid rgba(0,0,0,0.04);
+}
+.card-banner{
+  height:150px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.c1 .card-banner{background:linear-gradient(135deg,#fff5f5,#ffe0e0);}
+.c2 .card-banner{background:linear-gradient(135deg,#f0fffe,#d0f7f5);}
+.c3 .card-banner{background:linear-gradient(135deg,#f5f2ff,#e8e0ff);}
+.c4 .card-banner{background:linear-gradient(135deg,#fffdf0,#fff0b8);}
+.banner-number{
+  position:absolute;top:12px;left:20px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:5rem;font-weight:700;line-height:1;
+  opacity:0.07;color:var(--ink);
+}
+.banner-blob{
+  position:absolute;border-radius:50%;opacity:0.18;
+}
+.banner-svg{position:relative;z-index:1;}
+.float{animation:float 4s ease-in-out infinite;}
+.float2{animation:float 3.5s 0.5s ease-in-out infinite;}
+.card-body{padding:20px 24px 24px;}
+.apt-header-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.apt-icon{
+  width:44px;height:44px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;flex-shrink:0;
+}
+.c1 .apt-icon{background:var(--apt1l);}
+.c2 .apt-icon{background:var(--apt2l);}
+.c3 .apt-icon{background:var(--apt3l);}
+.c4 .apt-icon{background:var(--apt4l);}
+.apt-title{font-size:1.15rem;font-weight:900;line-height:1.2;}
+.c1 .apt-title{color:var(--apt1);}
+.c2 .apt-title{color:var(--apt2);}
+.c3 .apt-title{color:var(--apt3);}
+.c4 .apt-title{color:var(--apt4);}
+.apt-def{
+  font-size:0.78rem;color:var(--muted);line-height:1.55;
+  margin-bottom:18px;padding-bottom:16px;
+  border-bottom:2px dashed rgba(0,0,0,0.06);
+}
+.evals{display:flex;flex-direction:column;gap:14px;}
+.eval{display:flex;align-items:flex-start;gap:10px;}
+.eavatar{
+  width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.7rem;font-weight:800;flex-shrink:0;
+  color:#fff;margin-top:1px;position:relative;
+}
+.eavatar::after{
+  content:'';position:absolute;inset:-2px;border-radius:50%;
+  border:2px solid currentColor;opacity:0.3;
+}
+.eavatar.juan{background:var(--juan);}
+.eavatar.ian {background:var(--ian);}
+.eavatar.jon {background:var(--jon);}
+.econtent{}
+.ename{
+  font-size:0.68rem;font-weight:800;letter-spacing:0.08em;
+  text-transform:uppercase;margin-bottom:3px;
+}
+.ename.juan{color:var(--juan);}
+.ename.ian {color:var(--ian);}
+.ename.jon {color:var(--jon);}
+.stars{font-size:0.7rem;margin-bottom:4px;}
+.chip{
+  display:inline-block;font-size:0.6rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  padding:2px 10px;border-radius:999px;margin-bottom:5px;
+}
+.c1 .chip{background:var(--apt1l);color:var(--apt1);}
+.c2 .chip{background:var(--apt2l);color:var(--apt2);}
+.c3 .chip{background:var(--apt3l);color:var(--apt3);}
+.c4 .chip{background:var(--apt4l);color:var(--apt4);}
+.etext{font-size:0.8rem;color:#555;line-height:1.55;}
+.footer{
+  max-width:1000px;margin:0 auto;
+  background:var(--ink);border-radius:28px;
+  padding:32px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:24px;flex-wrap:wrap;position:relative;overflow:hidden;
+}
+.footer::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:200px;height:200px;background:rgba(255,255,255,0.03);border-radius:50%;
+}
+.footer-tag{
+  font-family:'JetBrains Mono',monospace;font-size:0.58rem;
+  letter-spacing:0.35em;color:rgba(255,255,255,0.4);
+  text-transform:uppercase;margin-bottom:6px;
+}
+.footer-title{color:#fff;font-size:1.1rem;font-weight:800;}
+.footer-sub{color:rgba(255,255,255,0.5);font-size:0.82rem;margin-top:4px;}
+.footer-dots{display:flex;gap:10px;position:relative;z-index:1;}
+.fdot{width:14px;height:14px;border-radius:50%;}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes cardPop{from{opacity:0;transform:scale(0.85) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+@keyframes wiggle{0%,100%{transform:rotate(-4deg);}50%{transform:rotate(4deg);}}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+@media(max-width:700px){.grid{grid-template-columns:1fr;}.footer{flex-direction:column;text-align:center;}}
+</style>
+</head>
+<body>
+
+<div class="bg-doodles">
+  <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;">
+    <circle cx="5%" cy="15%" r="60" fill="none" stroke="#ff6b6b" stroke-width="2" opacity="0.4" stroke-dasharray="8 6"/>
+    <circle cx="95%" cy="25%" r="40" fill="none" stroke="#4ecdc4" stroke-width="2" opacity="0.4" stroke-dasharray="6 4"/>
+    <circle cx="8%" cy="80%" r="80" fill="none" stroke="#fbbf24" stroke-width="2" opacity="0.3" stroke-dasharray="10 8"/>
+    <circle cx="92%" cy="75%" r="50" fill="none" stroke="#a78bfa" stroke-width="2" opacity="0.4" stroke-dasharray="7 5"/>
+    <text x="93%" y="12%" font-size="22" opacity="0.2" fill="#fbbf24">★</text>
+    <text x="3%" y="25%" font-size="18" opacity="0.2" fill="#4ecdc4">★</text>
+    <text x="48%" y="95%" font-size="20" opacity="0.15" fill="#a78bfa">★</text>
+    <text x="88%" y="55%" font-size="16" opacity="0.2" fill="#ff6b6b">✦</text>
+    <text x="4%" y="60%" font-size="14" opacity="0.2" fill="#fbbf24">✦</text>
+    <polygon points="96%,85% 98%,90% 94%,90%" fill="#4ecdc4" opacity="0.2"/>
+    <polygon points="2%,70% 4%,75% 0%,75%" fill="#ff6b6b" opacity="0.2"/>
+    <g opacity="0.12" fill="#1e1b2e">
+      <circle cx="15%" cy="38%" r="3"/><circle cx="20%" cy="38%" r="3"/><circle cx="25%" cy="38%" r="3"/>
+      <circle cx="15%" cy="43%" r="3"/><circle cx="20%" cy="43%" r="3"/><circle cx="25%" cy="43%" r="3"/>
+      <circle cx="15%" cy="48%" r="3"/><circle cx="20%" cy="48%" r="3"/><circle cx="25%" cy="48%" r="3"/>
+    </g>
+    <g opacity="0.12" fill="#1e1b2e">
+      <circle cx="77%" cy="58%" r="3"/><circle cx="82%" cy="58%" r="3"/><circle cx="87%" cy="58%" r="3"/>
+      <circle cx="77%" cy="63%" r="3"/><circle cx="82%" cy="63%" r="3"/><circle cx="87%" cy="63%" r="3"/>
+      <circle cx="77%" cy="68%" r="3"/><circle cx="82%" cy="68%" r="3"/><circle cx="87%" cy="68%" r="3"/>
+    </g>
+  </svg>
+</div>
+
+<div class="page">
+<div class="header">
+  <div class="header-tag">// Organizador Gráfico · Ciencia de Datos · 2026</div>
+  <h1 class="header-title">4 Aptitudes para<br><span class="title-acc">Ciencia de Datos</span></h1>
+  <p class="header-sub">¿Qué actitudes tenemos frente a las aptitudes clave de nuestra carrera? Una evaluación honesta y grupal.</p>
+  <div class="team-row">
+    <div class="mbadge juan"><div class="mdot"></div>Juan José Polo</div>
+    <div class="mbadge ian"><div class="mdot"></div>Ian Pugliese</div>
+    <div class="mbadge jon"><div class="mdot"></div>Jonathan Orozco</div>
+  </div>
+</div>
+
+<div class="section-label">
+  <div class="sl-line"></div>
+  <div class="sl-text">Aptitudes evaluadas por el grupo</div>
+  <div class="sl-line r"></div>
+</div>
+
+<div class="grid">
+
+<!-- CARD 1: Pensamiento Analítico -->
+<div class="card c1">
+<div class="card-inner">
+<div class="card-banner">
+  <div class="banner-number">01</div>
+  <div class="banner-blob" style="width:110px;height:110px;background:var(--apt1);top:-25px;right:-25px;"></div>
+  <div class="banner-blob" style="width:60px;height:60px;background:var(--apt1);bottom:-15px;left:25px;"></div>
+  <svg class="banner-svg float" width="120" height="110" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Head -->
+    <ellipse cx="60" cy="62" rx="34" ry="38" fill="#ffb3b3" stroke="#ff6b6b" stroke-width="2.5"/>
+    <!-- Brain waves inside -->
+    <path d="M42 52 Q49 44 56 52 Q63 60 70 52 Q77 44 84 52" stroke="#ff6b6b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M42 63 Q49 55 56 63 Q63 71 70 63 Q77 55 84 63" stroke="#ff6b6b" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+    <!-- Eyes -->
+    <circle cx="49" cy="67" r="5" fill="#ff6b6b"/>
+    <circle cx="71" cy="67" r="5" fill="#ff6b6b"/>
+    <circle cx="50.5" cy="65.5" r="2" fill="white"/>
+    <circle cx="72.5" cy="65.5" r="2" fill="white"/>
+    <!-- Smile -->
+    <path d="M50 76 Q60 84 70 76" stroke="#ff6b6b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- Thought bubble -->
+    <circle cx="95" cy="22" r="16" fill="white" stroke="#ff6b6b" stroke-width="2"/>
+    <text x="87" y="28" font-size="16" fill="#ff6b6b" font-weight="bold">?</text>
+    <circle cx="82" cy="34" r="5" fill="white" stroke="#ff6b6b" stroke-width="1.5"/>
+    <circle cx="74" cy="42" r="3" fill="white" stroke="#ff6b6b" stroke-width="1.5"/>
+    <!-- Sparkles -->
+    <text x="8" y="28" font-size="14" fill="#ff6b6b" opacity="0.6" style="animation:wiggle 2s ease-in-out infinite;">✦</text>
+    <text x="98" y="82" font-size="11" fill="#ff6b6b" opacity="0.5">✦</text>
+    <circle cx="18" cy="85" r="3" fill="#ff6b6b" opacity="0.3"/>
+    <circle cx="105" cy="50" r="2.5" fill="#ff6b6b" opacity="0.4"/>
+  </svg>
+</div>
+<div class="card-body">
+  <div class="apt-header-row">
+    <div class="apt-icon">🧠</div>
+    <div class="apt-title">Pensamiento<br>Analítico</div>
+  </div>
+  <p class="apt-def">Descomponer problemas complejos, identificar patrones y razonar con datos para tomar buenas decisiones.</p>
+  <div class="evals">
+    <div class="eval"><div class="eavatar juan">JJ</div><div class="econtent">
+      <div class="ename juan">Juan José Polo</div><div class="stars">⭐⭐⭐⭐☆</div>
+      <div class="chip">Curiosidad intelectual</div>
+      <p class="etext">Siempre busco entender cómo funcionan los modelos y los datos. Tengo capacidad para interpretar información y encontrar patrones.</p>
+    </div></div>
+    <div class="eval"><div class="eavatar ian">IP</div><div class="econtent">
+      <div class="ename ian">Ian Pugliese</div><div class="stars">⭐⭐⭐⭐☆</div>
+      <div class="chip">Lógica avanzada</div>
+      <p class="etext">Mi lógica es más desarrollada que el promedio del grupo. Identifico patrones con facilidad y me resulta natural estructurar soluciones analíticas.</p>
+    </div></div>
+    <div class="eval"><div class="eavatar jon">JO</div><div class="econtent">
+      <div class="ename jon">Jonathan Orozco</div><div class="stars">⭐⭐⭐☆☆</div>
+      <div class="chip">Observador</div>
+      <p class="etext">Soy tranquilo y observador, lo que me ayuda a pensar antes de actuar. Me falta práctica con herramientas concretas pero tengo la actitud.</p>
+    </div></div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- CARD 2: Programación -->
+<div class="card c2">
+<div class="card-inner">
+<div class="card-banner">
+  <div class="banner-number">02</div>
+  <div class="banner-blob" style="width:100px;height:100px;background:var(--apt2);top:-20px;left:-20px;"></div>
+  <div class="banner-blob" style="width:55px;height:55px;background:var(--apt2);bottom:-10px;right:35px;"></div>
+  <svg class="banner-svg float2" width="130" height="100" viewBox="0 0 130 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Laptop -->
+    <rect x="22" y="18" width="86" height="56" rx="8" fill="#b8eeeb" stroke="#4ecdc4" stroke-width="2.5"/>
+    <rect x="29" y="25" width="72" height="42" rx="4" fill="white" stroke="#4ecdc4" stroke-width="1.5"/>
+    <!-- Code lines with colors -->
+    <rect x="34" y="31" width="28" height="3.5" rx="1.5" fill="#4ecdc4"/>
+    <rect x="34" y="39" width="45" height="3.5" rx="1.5" fill="#fbbf24"/>
+    <rect x="38" y="47" width="32" height="3.5" rx="1.5" fill="#ff6b6b"/>
+    <rect x="38" y="55" width="22" height="3.5" rx="1.5" fill="#a78bfa"/>
+    <rect x="34" y="63" width="38" height="3.5" rx="1.5" fill="#4ecdc4" opacity="0.6"/>
+    <!-- Cursor -->
+    <rect x="78" y="31" width="2.5" height="12" rx="1" fill="#4ecdc4">
+      <animate attributeName="opacity" values="1;0;1" dur="0.9s" repeatCount="indefinite"/>
+    </rect>
+    <!-- Base -->
+    <rect x="14" y="74" width="102" height="7" rx="3.5" fill="#b8eeeb" stroke="#4ecdc4" stroke-width="2"/>
+    <!-- Floating brackets big -->
+    <text x="2" y="55" font-size="34" fill="#4ecdc4" opacity="0.4" font-weight="900">{</text>
+    <text x="112" y="72" font-size="34" fill="#4ecdc4" opacity="0.4" font-weight="900">}</text>
+    <!-- Stars -->
+    <text x="102" y="22" font-size="12" fill="#4ecdc4" opacity="0.6">✦</text>
+    <text x="6" y="80" font-size="10" fill="#4ecdc4" opacity="0.4">✦</text>
+    <circle cx="118" cy="30" r="3" fill="#4ecdc4" opacity="0.4"/>
+  </svg>
+</div>
+<div class="card-body">
+  <div class="apt-header-row">
+    <div class="apt-icon">💻</div>
+    <div class="apt-title">Programación<br>y Lógica</div>
+  </div>
+  <p class="apt-def">Escribir código, estructurar algoritmos y traducir problemas del mundo real en soluciones computacionales.</p>
+  <div class="evals">
+    <div class="eval"><div class="eavatar juan">JJ</div><div class="econtent">
+      <div class="ename juan">Juan José Polo</div><div class="stars">⭐⭐⭐☆☆</div>
+      <div class="chip">Iniciativa propia</div>
+      <p class="etext">Me gusta explorar nuevas herramientas y conceptos tecnológicos. Tengo iniciativa para aprender y enfrento la programación con curiosidad.</p>
+    </div></div>
+    <div class="eval"><div class="eavatar ian">IP</div><div class="econtent">
+      <div class="ename ian">Ian Pugliese</div><div class="stars">⭐⭐⭐⭐⭐</div>
+      <div class="chip">Lógica fuerte</div>
+      <p class="etext">Mi lógica de programación es la más avanzada del grupo. Entiendo estructuras de código, algoritmos y resuelvo problemas técnicos con fluidez.</p>
+    </div></div>
+    <div class="eval"><div class="eavatar jon">JO</div><div class="econtent">
+      <div class="ename jon">Jonathan Orozco</div><div class="stars">⭐⭐⭐☆☆</div>
+      <div class="chip">Entiende la lógica</div>
+      <p class="etext">Aunque estoy empezando, entiendo bien la lógica de cómo funciona el código. Eso me da una base sólida para crecer rápido en programación.</p>
+    </div></div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- CARD 3: Comunicación de Datos -->
+<div class="card c3">
+<div class="card-inner">
+<div class="card-banner">
+  <div class="banner-number">03</div>
+  <div class="banner-blob" style="width:90px;height:90px;background:var(--apt3);bottom:-15px;right:-15px;"></div>
+  <div class="banner-blob" style="width:60px;height:60px;background:var(--apt3);top:-10px;left:15px;"></div>
+  <svg class="banner-svg float" width="120" height="100" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Board frame -->
+    <rect x="12" y="8" width="90" height="65" rx="8" fill="#e8e0ff" stroke="#a78bfa" stroke-width="2.5"/>
+    <!-- Chart bars -->
+    <rect x="24" y="42" width="13" height="24" rx="3" fill="#a78bfa" opacity="0.85"/>
+    <rect x="43" y="30" width="13" height="36" rx="3" fill="#ff6b6b" opacity="0.75"/>
+    <rect x="62" y="20" width="13" height="46" rx="3" fill="#4ecdc4" opacity="0.75"/>
+    <rect x="81" y="34" width="13" height="32" rx="3" fill="#fbbf24" opacity="0.8"/>
+    <!-- Base -->
+    <rect x="18" y="66" width="82" height="2.5" rx="1" fill="#a78bfa" opacity="0.35"/>
+    <!-- Trend line -->
+    <polyline points="30.5,50 49.5,37 68.5,26 87.5,46" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-dasharray="5,3" stroke-linecap="round"/>
+    <circle cx="30.5" cy="50" r="4" fill="white" stroke="#a78bfa" stroke-width="2"/>
+    <circle cx="49.5" cy="37" r="4" fill="white" stroke="#a78bfa" stroke-width="2"/>
+    <circle cx="68.5" cy="26" r="4" fill="white" stroke="#a78bfa" stroke-width="2"/>
+    <circle cx="87.5" cy="46" r="4" fill="white" stroke="#a78bfa" stroke-width="2"/>
+    <!-- Board legs -->
+    <line x1="38" y1="73" x2="32" y2="90" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+    <line x1="78" y1="73" x2="84" y2="90" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+    <!-- Exclamation bubble -->
+    <circle cx="108" cy="20" r="11" fill="white" stroke="#a78bfa" stroke-width="2"/>
+    <text x="104" y="25" font-size="14" fill="#a78bfa" font-weight="bold">!</text>
+    <!-- Stars -->
+    <text x="2" y="18" font-size="13" fill="#a78bfa" opacity="0.5">✦</text>
+    <text x="105" y="88" font-size="10" fill="#a78bfa" opacity="0.4">✦</text>
+    <circle cx="8" cy="75" r="3" fill="#a78bfa" opacity="0.3"/>
+  </svg>
+</div>
+<div class="card-body">
+  <div class="apt-header-row">
+    <div class="apt-icon">📊</div>
+    <div class="apt-title">Comunicación<br>de Datos</div>
+  </div>
+  <p class="apt-def">Transmitir hallazgos complejos de forma clara y visual para que cualquier persona pueda entenderlos y actuar.</p>
+  <div class="evals">
+    <div class="eval"><div class="eavatar juan">JJ</div><div class="econtent">
+      <div class="ename juan">Juan José Polo</div><div class="stars">⭐⭐⭐⭐☆</div>
+      <div class="chip">Organizado</div>
+      <p class="etext">Tengo manejo estructurado de tareas, proyectos y análisis. Me expreso con claridad y organizo bien la información antes de comunicarla.</p>
+    </div></div>
+    <div class="eval"><div class="eavatar ian">IP</div><div class="econtent">
+      <div class="ename ian">Ian Pugliese</div><div class="stars">⭐⭐⭐☆☆</div>
+      <div class="chip">Técnico</div>
+      <p class="etext">Me comunico mejor en términos técnicos que visuales. Necesito practicar más cómo presentar datos de forma simple para cualquier audiencia.</p>
+    </div></div>
+    <div class="eval"><div class="eavatar jon">JO</div><div class="econtent">
+      <div class="ename jon">Jonathan Orozco</div><div class="stars">⭐⭐⭐☆☆</div>
+      <div class="chip">Claro y preciso</div>
+      <p class="etext">Prefiero escuchar antes que hablar, pero cuando comunico lo hago con claridad. Mi reto es ganar confianza para presentar ante más personas.</p>
+    </div></div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- CARD 4: Aprendizaje Continuo -->
+<div class="card c4">
+<div class="card-inner">
+<div class="card-banner">
+  <div class="banner-number">04</div>
+  <div class="banner-blob" style="width:85px;height:85px;background:var(--apt4);top:-10px;right:5px;"></div>
+  <div class="banner-blob" style="width:95px;height:95px;background:var(--apt4);bottom:-25px;left:-25px;"></div>
+  <svg class="banner-svg" width="120" height="105" viewBox="0 0 120 105" fill="none" xmlns="http://www.w3.org/2000/svg" style="animation:float 3s ease-in-out infinite;">
+    <!-- Orbit ring -->
+    <ellipse cx="60" cy="60" rx="50" ry="16" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6,4" opacity="0.5"/>
+    <!-- Rocket body -->
+    <path d="M60 10 L76 55 L60 49 L44 55 Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- Window -->
+    <circle cx="60" cy="33" r="8" fill="white" stroke="#f59e0b" stroke-width="2"/>
+    <circle cx="60" cy="33" r="5" fill="#fde68a"/>
+    <circle cx="62" cy="31" r="2" fill="white" opacity="0.7"/>
+    <!-- Fins -->
+    <path d="M44 55 L32 72 L44 66 Z" fill="#f59e0b" stroke="#f59e0b" stroke-width="1"/>
+    <path d="M76 55 L88 72 L76 66 Z" fill="#f59e0b" stroke="#f59e0b" stroke-width="1"/>
+    <!-- Flame animated -->
+    <path d="M51 62 Q55 80 60 74 Q65 80 69 62" fill="#ff6b6b" opacity="0.9">
+      <animate attributeName="d" values="M51 62 Q55 80 60 74 Q65 80 69 62;M51 62 Q55 76 60 70 Q65 76 69 62;M51 62 Q55 80 60 74 Q65 80 69 62" dur="0.6s" repeatCount="indefinite"/>
+    </path>
+    <path d="M54 64 Q57 76 60 70 Q63 76 66 64" fill="#fbbf24">
+      <animate attributeName="d" values="M54 64 Q57 76 60 70 Q63 76 66 64;M54 64 Q57 72 60 67 Q63 72 66 64;M54 64 Q57 76 60 70 Q63 76 66 64" dur="0.6s" repeatCount="indefinite"/>
+    </path>
+    <!-- Stars -->
+    <circle cx="18" cy="22" r="3" fill="#fbbf24"/>
+    <circle cx="100" cy="18" r="2.5" fill="#fbbf24"/>
+    <circle cx="12" cy="65" r="2" fill="#fbbf24"/>
+    <circle cx="108" cy="65" r="2.5" fill="#fbbf24"/>
+    <circle cx="25" cy="90" r="2" fill="#fbbf24"/>
+    <circle cx="95" cy="88" r="2.5" fill="#fbbf24"/>
+    <text x="5" y="32" font-size="14" fill="#fbbf24" opacity="0.7">✦</text>
+    <text x="98" y="38" font-size="12" fill="#fbbf24" opacity="0.6">✦</text>
+    <text x="18" y="100" font-size="11" fill="#fbbf24" opacity="0.5">✦</text>
+  </svg>
+</div>
+<div class="card-body">
+  <div class="apt-header-row">
+    <div class="apt-icon">🚀</div>
+    <div class="apt-title">Aprendizaje<br>Continuo</div>
+  </div>
+  <p class="apt-def">Disposición para mantenerse actualizado, adaptarse a nuevas tecnologías y convertir cada error en mejora.</p>
+  <div class="evals">
+    <div class="eval"><div class="eavatar juan">JJ</div><div class="econtent">
+      <div class="ename juan">Juan José Polo</div><div class="stars">⭐⭐⭐⭐⭐</div>
+      <div class="chip">Iniciativa propia</div>
+      <p class="etext">Me gusta explorar nuevas herramientas y conceptos tecnológicos. Mi objetivo es analizar datos y aportar soluciones basadas en información.</p>
+    </div></div>
+    <div class="eval"><div class="eavatar ian">IP</div><div class="econtent">
+      <div class="ename ian">Ian Pugliese</div><div class="stars">⭐⭐⭐⭐☆</div>
+      <div class="chip">Adaptable</div>
+      <p class="etext">Me adapto bien a los cambios tecnológicos. Entiendo que en Ciencia de Datos siempre habrá algo nuevo y eso me motiva a seguir aprendiendo.</p>
+    </div></div>
+    <div class="eval"><div class="eavatar jon">JO</div><div class="econtent">
+      <div class="ename jon">Jonathan Orozco</div><div class="stars">⭐⭐⭐⭐⭐</div>
+      <div class="chip">Aprendo rápido</div>
+      <p class="etext">Aprendo rápido cuando me explican algo nuevo. Esa capacidad de captar conceptos con agilidad es mi mayor ventaja para adaptarme a una carrera que cambia constantemente.</p>
+    </div></div>
+  </div>
+</div>
+</div>
+</div>
+
+</div><!-- end grid -->
+
+<div class="footer">
+  <div>
+    <div class="footer-tag">// Universidad Simón Bolívar · Barranquilla</div>
+    <div class="footer-title">Proyecto de Vida y Contexto Universitario</div>
+    <div class="footer-sub">Ciencia de Datos · Grupo 2026 · 3 estudiantes</div>
+  </div>
+  <div class="footer-dots">
+    <div class="fdot" style="background:var(--apt1);"></div>
+    <div class="fdot" style="background:var(--apt2);"></div>
+    <div class="fdot" style="background:var(--apt3);"></div>
+    <div class="fdot" style="background:var(--apt4);"></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
